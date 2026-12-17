@@ -1,0 +1,2 @@
+# Trang 404 tùy chỉnh. Nếu đổi tên thư mục project, sửa đường dẫn bên dưới và <base> trong public/404.html
+ErrorDocument 404 /student-housing/public/404.html

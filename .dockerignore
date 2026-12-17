@@ -1,0 +1,7 @@
+.git
+.gitignore
+docs
+storage/images/*
+storage/sessions/*
+config/config.local.php
+DEPLOY.md

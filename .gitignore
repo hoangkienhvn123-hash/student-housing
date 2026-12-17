@@ -1,0 +1,7 @@
+# Khóa và cấu hình riêng của từng máy
+config/config.local.php
+fix.php
+test_ai.php
+# Ảnh tải lên và phiên đăng nhập
+storage/images/*
+storage/sessions/*

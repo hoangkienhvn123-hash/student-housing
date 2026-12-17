@@ -1,0 +1,4 @@
+# Không cho truy cập thư mục này qua trình duyệt
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>

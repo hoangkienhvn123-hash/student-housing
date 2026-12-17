@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quản trị — Student Housing Finder</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    .stat .v { font-size: 1.8rem; font-weight: 700; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; }
+      .tab-pane { display: none !important; }
+      #tab-overview { display: block !important; opacity: 1 !important; }
+    }
+  </style>
+</head>
+<body class="bg-light">
+<nav class="navbar navbar-dark bg-dark mb-4 no-print">
+  <div class="container">
+    <span class="navbar-brand fw-bold">⚙ Quản trị — Student Housing Finder</span>
+    <div class="d-flex flex-wrap align-items-center gap-2 text-white">
+      <span id="who"></span>
+      <a href="index.html" class="btn btn-light btn-sm">← Trang chính</a>
+    </div>
+  </div>
+</nav>
+
+<div class="container">
+  <div id="gate" class="alert alert-warning d-none">
+    Chỉ tài khoản <strong>Admin</strong> mới vào được trang này. Hãy <a href="index.html">đăng nhập tại trang chính</a> bằng admin@test.com.
+  </div>
+
+  <div id="app" class="d-none">
+    <ul class="nav nav-tabs mb-3 no-print" role="tablist">
+      <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-overview">Tổng quan</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-users">Người dùng</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-settings">Cài đặt hệ thống</button></li>
+    </ul>
+
+    <div class="tab-content">
+      <!-- TỔNG QUAN -->
+      <div class="tab-pane fade show active" id="tab-overview">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h5 class="mb-0">Báo cáo thống kê <small class="text-muted" id="stamp"></small></h5>
+        </div>
+        <div id="cards" class="row g-3 mb-3"></div>
+
+        <div class="card mb-3 no-print"><div class="card-body">
+          <h6>Trích xuất báo cáo &amp; tự động hóa AI</h6>
+          <p class="text-muted small mb-2">Xuất CSV (UTF-8, mở bằng Excel), in báo cáo A4/PDF, hoặc quét lại các tác vụ AI bị lỗi.</p>
+          <div class="d-flex flex-wrap gap-2">
+            <button class="btn btn-warning" id="btnRescan">⟳ Quét &amp; chạy lại AI</button>
+            <a class="btn btn-outline-success" href="../api/admin.php?action=export&type=houses">Excel Nhà trọ</a>
+            <a class="btn btn-outline-success" href="../api/admin.php?action=export&type=reviews">Excel Review</a>
+            <a class="btn btn-outline-success" href="../api/admin.php?action=export&type=ai_usage">Excel AI &amp; Token</a>
+            <a class="btn btn-outline-success" href="../api/admin.php?action=export&type=users">Excel Người dùng</a>
+            <a class="btn btn-outline-success" href="../api/admin.php?action=export&type=rentals">Excel Hợp đồng thuê</a>
+            <button class="btn btn-primary" id="btnPrint">🖨 In báo cáo A4 / PDF</button>
+          </div>
+          <div id="rescanMsg" class="small mt-2"></div>
+        </div></div>
+
+        <div class="row g-3">
+          <div class="col-lg-6"><div class="card h-100"><div class="card-body">
+            <h6>Sử dụng AI theo tác vụ</h6>
+            <div class="table-responsive"><table class="table table-sm mb-0">
+              <thead><tr><th>Tác vụ</th><th>Lượt gọi</th><th>Lỗi</th><th>Token vào</th><th>Token ra</th></tr></thead>
+              <tbody id="tasks"></tbody></table></div>
+          </div></div></div>
+          <div class="col-lg-6"><div class="card h-100"><div class="card-body">
+            <h6>Lỗi AI gần đây</h6>
+            <div class="table-responsive"><table class="table table-sm mb-0">
+              <thead><tr><th>Thời gian</th><th>Tác vụ</th><th>Lý do</th></tr></thead>
+              <tbody id="errors"></tbody></table></div>
+          </div></div></div>
+        </div>
+      </div>
+
+      <!-- NGƯỜI DÙNG -->
+      <div class="tab-pane fade" id="tab-users">
+        <div class="card mb-3"><div class="card-body">
+          <h6>Cấp tài khoản mới</h6>
+          <form id="newUser" class="row g-2">
+            <div class="col-md-3"><input name="email" type="email" class="form-control" placeholder="Email" required></div>
+            <div class="col-md-3"><input name="full_name" class="form-control" placeholder="Họ tên" required></div>
+            <div class="col-md-2"><input name="password" type="text" class="form-control" placeholder="Mật khẩu (>=6)" required></div>
+            <div class="col-md-2"><select name="role" class="form-select">
+              <option value="student">Sinh viên</option><option value="landlord">Chủ trọ</option><option value="admin">Admin</option></select></div>
+            <div class="col-md-2"><button class="btn btn-primary w-100">+ Thêm</button></div>
+          </form>
+          <div id="newUserMsg" class="small mt-2"></div>
+        </div></div>
+
+        <div class="input-group mb-2"><input id="uq" class="form-control" placeholder="Tìm theo email hoặc họ tên..."><button class="btn btn-outline-secondary" id="btnUq">Tìm</button></div>
+        <div class="table-responsive"><table class="table table-sm align-middle bg-white">
+          <thead><tr><th>Email</th><th>Họ tên</th><th>Vai trò</th><th>Trạng thái</th><th>Trọ</th><th>Review</th><th></th></tr></thead>
+          <tbody id="users"></tbody></table></div>
+        <div id="usersMsg" class="small"></div>
+      </div>
+
+      <!-- CÀI ĐẶT -->
+      <div class="tab-pane fade" id="tab-settings">
+        <p class="text-muted">Các thông số này được áp dụng ngay cho việc tải ảnh, hàng đợi AI và tóm tắt review.</p>
+        <form id="settingsForm"><div class="row g-3" id="settingsGrid"></div>
+          <button class="btn btn-success mt-3">Lưu cài đặt hệ thống</button>
+          <div id="settingsMsg" class="small mt-2"></div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>

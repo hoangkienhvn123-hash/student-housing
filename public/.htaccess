@@ -1,0 +1,8 @@
+# Tiêu đề bảo mật (cần mod_headers; không có thì bị bỏ qua)
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set Referrer-Policy "same-origin"
+    # Chỉ cho chạy script từ chính trang và CDN Bootstrap, chặn script nhúng (lớp bảo vệ thêm chống XSS)
+    Header set Content-Security-Policy "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self'"
+</IfModule>
